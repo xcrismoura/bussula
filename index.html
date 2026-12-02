@@ -57,7 +57,7 @@ svg{width:100%;max-width:680px;height:auto;display:block;overflow:visible}
 .n-red{fill:var(--red)} .n-pale{fill:var(--muted);opacity:.8}
 .pivot{fill:#fff;stroke:var(--ink);stroke-width:1.5}
 .panel-inner{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 28px;box-shadow:0 10px 30px rgba(0,0,0,.12);min-height:100%;text-align:center}
-.panel h1{margin:0 0 4px;font-size:2rem;letter-spacing:.03em}
+.panel h1{margin:0 0 20px;font-size:2rem;letter-spacing:.03em}
 .panel .sub{color:var(--muted);margin:0 0 18px;font-style:italic}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
 .cols h2{font-size:1.15rem;margin:0 0 10px;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:6px}
@@ -96,7 +96,7 @@ li{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:va
       <g class="pt" data-k="professor" tabindex="0" role="button" aria-label="Professor">
         <g class="g">
           <circle class="badge" cx="465" cy="280" r="34"/>
-          <g class="ico" transform="translate(465 280)"><path d="M-14-6L14-14V6H-14Z"/><path d="M0 6V20M-9 20H9"/></g>
+          <g class="ico" transform="translate(465 280)"><path d="M-15-21H15L10-10H-10Z"/><path d="M-7-10V17M7-10V17M-12 20H12M0-4V8M-4 0H4"/></g>
         </g>
         
       </g>
@@ -123,7 +123,6 @@ li{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:va
   <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="title"><div class="popup panel">
     <div class="panel-inner">
       <h1 id="title"></h1>
-      <p class="sub" id="sub"></p>
       <div class="cols" id="cols"></div>
       <button class="back" id="back" type="button">Fechar</button>
     </div>
@@ -163,14 +162,13 @@ li{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:va
 
   var stage=document.getElementById("stage"),
       title=document.getElementById("title"),
-      sub=document.getElementById("sub"),
       cols=document.getElementById("cols"),
       overlay=document.getElementById("overlay"),
       pts=document.querySelectorAll(".pt");
 
   function render(k){
     var d=DATA[k];
-    title.textContent=d.title; sub.textContent=d.sub; cols.textContent="";
+    title.textContent=d.title; cols.textContent="";
     var n=0;
     d.cols.forEach(function(c){
       var box=document.createElement("div");
@@ -202,6 +200,40 @@ li{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:va
   document.getElementById("back").addEventListener("click",close);
   overlay.addEventListener("click",function(e){if(e.target===overlay)close();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&selected)close();});
+})();
+</script>
+<script>
+(function(){
+  var needle=document.getElementById("needles");
+  var theta=0,omega=0,target=0,fx=0,fy=0,has=false,last=0;
+  var K=34,C=2.4,MAXA=1.4;
+  function wrap(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;}
+  function onMotion(e){
+    var g=e.accelerationIncludingGravity;
+    if(!g||g.x==null||g.y==null)return;
+    var ax=g.x,ay=g.y,o=(screen.orientation&&screen.orientation.angle)||0,sx,sy;
+    if(o===90){sx=-ay;sy=ax;}else if(o===180||o===-180){sx=-ax;sy=-ay;}else if(o===270||o===-90){sx=ay;sy=-ax;}else{sx=ax;sy=ay;}
+    fx+=(sx-fx)*.6;fy+=(sy-fy)*.6;has=true;
+    var mag=Math.hypot(fx,fy);
+    target=mag<2?0:Math.max(-MAXA,Math.min(MAXA,Math.atan2(fx,fy)));
+  }
+  function step(t){
+    var dt=Math.min((t-last)/1000||0.016,0.05);last=t;
+    if(has){
+      var a=-K*wrap(theta-target)-C*omega;
+      omega+=a*dt;theta+=omega*dt;
+      needle.setAttribute("transform","rotate("+(theta*180/Math.PI).toFixed(2)+" 320 280)");
+    }
+    requestAnimationFrame(step);
+  }
+  window.addEventListener("devicemotion",onMotion);
+  if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){
+    document.addEventListener("pointerdown",function once(){
+      document.removeEventListener("pointerdown",once);
+      DeviceMotionEvent.requestPermission().catch(function(){});
+    });
+  }
+  requestAnimationFrame(step);
 })();
 </script>
 <script>

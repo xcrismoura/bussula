@@ -4,7 +4,7 @@
   "description": "Uma bússula para lembrar o que deve guiar os dias e as escolhas.",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "background_color": "#14110d",
   "theme_color": "#14110d",
   "lang": "pt-BR",
@@ -13,5 +13,5 @@
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
-  "display_override": ["fullscreen", "standalone"]
+  "display_override": ["standalone"]
 }
