@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bússula</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14110d">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f5efe2; --ink:#2b2218; --muted:#7a6a55; --gold:#a8782a; --red:#a3271f;
+  --card:#fffaf0; --line:#cdbb97; --dial:#fbf6ea;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14110d; --ink:#efe3c8; --muted:#a8977a; --gold:#d6a94d; --red:#d9564b;
+    --card:#1f1a13; --line:#4a3d29; --dial:#1a150f;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14110d; --ink:#efe3c8; --muted:#a8977a; --gold:#d6a94d; --red:#d9564b;
+  --card:#1f1a13; --line:#4a3d29; --dial:#1a150f;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;overflow-x:hidden}
+.stage{display:flex;min-height:100%;align-items:center;justify-content:center;padding:16px;gap:24px}
+.compass-wrap{flex:1 1 100%;display:flex;justify-content:center;min-width:0}
+svg{width:100%;max-width:680px;height:auto;display:block;overflow:visible}
+.overlay{position:fixed;inset:0;background:rgba(10,8,5,.62);display:flex;align-items:center;justify-content:center;padding:calc(3vh + env(safe-area-inset-top,0px)) 3vw calc(3vh + env(safe-area-inset-bottom,0px));opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;z-index:20}
+.overlay.open{opacity:1;visibility:visible}
+.popup{width:100%;height:100%;max-width:1400px;overflow:auto;border-radius:14px;transform:scale(.94) translateY(12px);transition:transform .4s cubic-bezier(.2,.9,.3,1.1)}
+.overlay.open .popup{transform:none}
+.dial{fill:var(--dial);stroke:var(--gold);stroke-width:2}
+.ring{fill:none;stroke:var(--line);stroke-width:1}
+.tick{stroke:var(--gold);stroke-linecap:round}
+.pt{cursor:pointer;outline:none}
+.pt .badge{fill:var(--card);stroke:var(--gold);stroke-width:2;transition:fill .3s,stroke .3s}
+.pt .ico{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
+.pt .lbl{fill:var(--ink);font-size:20px;font-weight:700;text-anchor:middle;letter-spacing:.02em}
+.pt .g{transition:transform .3s;transform-box:fill-box;transform-origin:center}
+.pt:hover .g,.pt:focus-visible .g{transform:scale(1.1)}
+.pt:focus-visible .badge{stroke:var(--red);stroke-width:3}
+.pt.active .badge{fill:var(--gold);stroke:var(--red)}
+.pt.active .ico{stroke:var(--bg)}
+.n-red{fill:var(--red)} .n-pale{fill:var(--muted);opacity:.8}
+.pivot{fill:#fff;stroke:var(--ink);stroke-width:1.5}
+.panel-inner{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 28px;box-shadow:0 10px 30px rgba(0,0,0,.12);min-height:100%;text-align:center}
+.panel h1{margin:0 0 4px;font-size:2rem;letter-spacing:.03em}
+.panel .sub{color:var(--muted);margin:0 0 18px;font-style:italic}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.cols h2{font-size:1.15rem;margin:0 0 10px;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:6px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.back{margin-top:20px;background:none;border:1px solid var(--gold);color:var(--ink);padding:8px 18px;border-radius:999px;font:inherit;cursor:pointer}
+.back:hover{background:var(--gold);color:var(--bg)}
+@media (max-width:820px){.stage{padding:8px}.panel-inner{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <section class="compass-wrap">
+    <svg viewBox="0 0 640 560" role="group" aria-label="Bússula" id="svg">
+      <circle class="dial" cx="320" cy="280" r="200"/>
+      <circle class="ring" cx="320" cy="280" r="188"/>
+      <circle class="ring" cx="320" cy="280" r="90"/>
+      <g id="ticks"></g>
+
+      <g id="needles">
+        <polygon class="n-red" points="320,205 311,280 329,280"/>
+        <polygon class="n-pale" points="320,355 311,280 329,280"/>
+        <circle class="pivot" cx="320" cy="280" r="6"/>
+      </g>
+
+      <!-- Norte -->
+      <g class="pt" data-k="sacerdote" tabindex="0" role="button" aria-label="Sacerdote Religioso">
+        <g class="g">
+          <circle class="badge" cx="320" cy="135" r="34"/>
+          <g class="ico" transform="translate(320 135)"><path d="M0-20V22M-13-8H13"/></g>
+        </g>
+        
+      </g>
+      <!-- Leste -->
+      <g class="pt" data-k="professor" tabindex="0" role="button" aria-label="Professor">
+        <g class="g">
+          <circle class="badge" cx="465" cy="280" r="34"/>
+          <g class="ico" transform="translate(465 280)"><path d="M-14-6L14-14V6H-14Z"/><path d="M0 6V20M-9 20H9"/></g>
+        </g>
+        
+      </g>
+      <!-- Sul -->
+      <g class="pt" data-k="homem" tabindex="0" role="button" aria-label="Homem">
+        <g class="g">
+          <circle class="badge" cx="320" cy="425" r="34"/>
+          <g class="ico" transform="translate(320 425)"><circle cx="0" cy="-10" r="8"/><path d="M-15 20C-15 6 -8 1 0 1S15 6 15 20Z"/></g>
+        </g>
+        
+      </g>
+      <!-- Oeste -->
+      <g class="pt" data-k="estudante" tabindex="0" role="button" aria-label="Estudante">
+        <g class="g">
+          <circle class="badge" cx="175" cy="280" r="34"/>
+          <g class="ico" transform="translate(175 280)"><path d="M0-12V16M0-12C-6-17-14-17-20-14V14C-14 11-6 11 0 16 6 11 14 11 20 14V-14C14-17 6-17 0-12Z"/></g>
+        </g>
+        
+      </g>
+    </svg>
+    
+  </section>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="title"><div class="popup panel">
+    <div class="panel-inner">
+      <h1 id="title"></h1>
+      <p class="sub" id="sub"></p>
+      <div class="cols" id="cols"></div>
+      <button class="back" id="back" type="button">Fechar</button>
+    </div>
+  </div></div>
+</main>
+
+<script>
+(function(){
+  var DATA = {
+    sacerdote:{title:"Sacerdote Religioso",sub:"O que guia quem se consagrou a Deus.",angle:0,
+      cols:[
+        {h:"Sacerdote",items:["Amizade com Deus","Ponte entre homens e Deus","Santa Missa","Confissão","Liturgia das Horas","Homilia"]},
+        {h:"Religioso",items:["Obediência","Castidade","Pobreza","Amizade com o Santo Anjo","Comunidade","Adoração","Contemplação","Terço","Passio Domini"]}
+      ]},
+    professor:{title:"Professor",sub:"O que guia quem ensina.",angle:90,
+      cols:[{h:"",items:["Tesouro das Verdades","Ponte entre alunos e a união perene com a verdade","Linguagem","Metodologia","Didática","Pedagogia","Aulas","Materiais didáticos"]}]},
+    homem:{title:"Homem",sub:"O que guia a vida de todo dia.",angle:180,
+      cols:[{h:"",items:["Paz","Saúde","Tarefas, responsabilidades","Descanso","Família","Boa convivência em sociedade","Higiene","Arrumado","Bom ambiente, limpo e organizado"]}]},
+    estudante:{title:"Estudante",sub:"O que guia quem busca a verdade.",angle:270,
+      cols:[{h:"",items:["Abertura a todos os tipos de verdade","União perene com a verdade","Estudar","Escrever artigos","Atitude perene de aprendiz"]}]}
+  };
+
+  var NS="http://www.w3.org/2000/svg";
+  var ticks=document.getElementById("ticks");
+  for(var i=0;i<72;i++){
+    var a=i*5*Math.PI/180, major=i%9===0, mid=i%3===0;
+    var r1=188, r2=major?160:(mid?172:179);
+    var l=document.createElementNS(NS,"line");
+    l.setAttribute("class","tick");
+    l.setAttribute("x1",320+Math.sin(a)*r1);l.setAttribute("y1",280-Math.cos(a)*r1);
+    l.setAttribute("x2",320+Math.sin(a)*r2);l.setAttribute("y2",280-Math.cos(a)*r2);
+    l.setAttribute("stroke-width",major?2.5:1);
+    ticks.appendChild(l);
+  }
+
+  var selected=null;
+
+  var stage=document.getElementById("stage"),
+      title=document.getElementById("title"),
+      sub=document.getElementById("sub"),
+      cols=document.getElementById("cols"),
+      overlay=document.getElementById("overlay"),
+      pts=document.querySelectorAll(".pt");
+
+  function render(k){
+    var d=DATA[k];
+    title.textContent=d.title; sub.textContent=d.sub; cols.textContent="";
+    var n=0;
+    d.cols.forEach(function(c){
+      var box=document.createElement("div");
+      if(c.h){var h=document.createElement("h2");h.textContent=c.h;box.appendChild(h);}
+      var ul=document.createElement("ul");
+      c.items.forEach(function(t){
+        var li=document.createElement("li");li.textContent=t;
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);cols.appendChild(box);
+    });
+  }
+  function open(k){
+    selected=k;
+    pts.forEach(function(p){p.classList.toggle("active",p.dataset.k===k);});
+    render(k);
+    overlay.querySelector(".popup").scrollTop=0;
+    overlay.classList.add("open");
+  }
+  function close(){
+    selected=null;
+    overlay.classList.remove("open");
+    pts.forEach(function(p){p.classList.remove("active");});
+  }
+  pts.forEach(function(p){
+    p.addEventListener("click",function(){open(p.dataset.k);});
+    p.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();open(p.dataset.k);}});
+  });
+  document.getElementById("back").addEventListener("click",close);
+  overlay.addEventListener("click",function(e){if(e.target===overlay)close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&selected)close();});
+})();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+</script>
+</body>
+</html>
