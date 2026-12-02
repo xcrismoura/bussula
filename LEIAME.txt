@@ -1,0 +1,13 @@
+BÚSSOLA - COMO COLOCAR NO GITHUB E INSTALAR NO ANDROID
+
+Todos os arquivos ficam na mesma pasta, sem subpastas.
+
+1) Extraia este zip no computador (o GitHub não extrai zips sozinho).
+2) No GitHub: Novo repositório (ex.: "bussola"), público.
+3) "Add file > Upload files": arraste os 5 arquivos (index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png). "Commit changes".
+   Eles devem aparecer na raiz do repositório, não dentro de outra pasta.
+4) Settings > Pages > Source: "Deploy from a branch" > Branch: main, pasta /(root) > Save.
+5) Espere 1-2 minutos. O endereço será https://SEU-USUARIO.github.io/bussola/
+6) Abra o endereço no Chrome do Android, espere carregar, e use menu (três pontos) > "Instalar app" ou "Adicionar à tela inicial".
+
+Se a versão antiga continuar aparecendo, troque "bussola-v2" por "bussola-v3" no sw.js.
