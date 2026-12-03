@@ -66,6 +66,7 @@ svg{width:100%;max-width:680px;height:auto;display:block;overflow:visible}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 li{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 #overlay2{z-index:30}
+.texto{font-size:1.2rem;line-height:1.75;max-width:760px;margin:0 auto;padding:6px 4px}
 li.link{cursor:pointer;border-color:var(--gold)}
 li.link:hover,li.link:focus-visible{background:var(--card);outline:none}
 li.link::after{content:" \203A";color:var(--gold);font-weight:700}
@@ -148,7 +149,7 @@ li.link::after{content:" \203A";color:var(--gold);font-weight:700}
   </div></div>
 <div class="overlay" id="overlay2" role="dialog" aria-modal="true" aria-labelledby="title2"><div class="popup panel"><div class="panel-inner">
       <h1 id="title2">Abertura à verdade em todas as suas fases</h1>
-      <ul id="list2"></ul>
+      <div id="list2"></div>
       <button class="back" id="back2" type="button">Fechar</button>
     </div></div></div>
 </main>
@@ -204,13 +205,27 @@ li.link::after{content:" \203A";color:var(--gold);font-weight:700}
     ["Validação","Constatam (ou não) que, de fato, aquilo faz parte da realidade, fechando o ciclo e retornando ao ponto 1."]
   ];
   var overlay2=document.getElementById("overlay2"),list2=document.getElementById("list2");
-  STEPS.forEach(function(st,i){
-    var li=document.createElement("li");li.className="step";
-    var b=document.createElement("b");b.textContent=(i+1)+". "+st[0];
-    li.appendChild(b);li.appendChild(document.createTextNode(st[1]));
-    list2.appendChild(li);
-  });
-  function openSteps(){overlay2.querySelector(".popup").scrollTop=0;overlay2.classList.add("open");}
+  var TESOURO="O Tesouro das Verdades é todo o conhecimento sólido que o professor recolhe em sua memória depois de muito tempo estudando, lendo e buscando entender a realidade — especialmente aquela ligada à matéria que ele ensina. É através da riqueza desse tesouro que ele constrói uma ponte e conduz os alunos à união perene com a verdade. Mas o tesouro não se limita à matéria a ser ensinada: como a capacidade de conhecimento e memorização do ser humano é infinita, esse tesouro está aberto a toda e qualquer verdade, pois, quanto mais verdades, mais ligações podem ser feitas, deixando essa ponte estável, tranquila e agradável de caminhar.";
+  var title2=document.getElementById("title2");
+  function openInfo(k){
+    list2.textContent="";
+    if(k==="fases"){
+      title2.textContent=LINK;
+      var ul=document.createElement("ul");
+      STEPS.forEach(function(st,i){
+        var li=document.createElement("li");li.className="step";
+        var b=document.createElement("b");b.textContent=(i+1)+". "+st[0];
+        li.appendChild(b);li.appendChild(document.createTextNode(st[1]));
+        ul.appendChild(li);
+      });
+      list2.appendChild(ul);
+    }else{
+      title2.textContent="Tesouro das Verdades";
+      var p=document.createElement("p");p.className="texto";p.textContent=TESOURO;
+      list2.appendChild(p);
+    }
+    overlay2.querySelector(".popup").scrollTop=0;overlay2.classList.add("open");
+  }
   function closeSteps(){overlay2.classList.remove("open");}
   function render(k){
     var d=DATA[k];
@@ -222,9 +237,10 @@ li.link::after{content:" \203A";color:var(--gold);font-weight:700}
       var ul=document.createElement("ul");
       c.items.forEach(function(t){
         var li=document.createElement("li");li.textContent=t;
-        if(t===LINK){li.className="link";li.tabIndex=0;li.setAttribute("role","button");
-          li.addEventListener("click",openSteps);
-          li.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openSteps();}});}
+        var key=t===LINK?"fases":(t==="Tesouro das Verdades"?"tesouro":null);
+        if(key){li.className="link";li.tabIndex=0;li.setAttribute("role","button");
+          li.addEventListener("click",function(){openInfo(key);});
+          li.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openInfo(key);}});}
         ul.appendChild(li);
       });
       box.appendChild(ul);cols.appendChild(box);
