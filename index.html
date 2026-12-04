@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bússula</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#14110d">
+<meta name="theme-color" content="#f5efe2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110d" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -44,6 +45,7 @@ svg{width:100%;max-width:680px;height:auto;display:block;overflow:visible}
 .overlay.open .popup{transform:none}
 .outer{fill:var(--card);stroke:var(--gold);stroke-width:2}
 .word{fill:var(--gold);font-size:24px;font-weight:700;letter-spacing:.3em;text-anchor:middle;pointer-events:none}
+.word2{fill:var(--gold);font-size:13px;font-weight:700;letter-spacing:.22em;text-anchor:middle;pointer-events:none}
 .dial{fill:var(--dial);stroke:var(--gold);stroke-width:2}
 .ring{fill:none;stroke:var(--line);stroke-width:1}
 .tick{stroke:var(--gold);stroke-linecap:round}
@@ -80,11 +82,13 @@ li.link::after{content:" \203A";color:var(--gold);font-weight:700}
 <body>
 <main class="stage" id="stage">
   <section class="compass-wrap">
-    <svg viewBox="0 0 640 560" role="group" aria-label="Bússula" id="svg">
+    <svg viewBox="29 0 582 560" role="group" aria-label="Bússula" id="svg">
       <defs>
         <path id="arcTop" d="M115.1 205.4A218 218 0 0 1 524.9 205.4"/>
         <path id="arcRight" d="M394.6 75.1A218 218 0 0 1 394.6 484.9"/>
         <path id="arcLeft" d="M245.4 484.9A218 218 0 0 1 245.4 75.1"/>
+        <path id="arcInTop" d="M247.3 238A84 84 0 0 1 392.7 238"/>
+        <path id="arcInBottom" d="M238.6 327A94 94 0 0 0 401.4 327"/>
         <path id="arcBottom" d="M98.2 360.7A236 236 0 0 0 541.8 360.7"/>
       </defs>
       <circle class="outer" cx="320" cy="280" r="250"/>
@@ -92,10 +96,12 @@ li.link::after{content:" \203A";color:var(--gold);font-weight:700}
       <text class="word"><textPath href="#arcTop" startOffset="50%">UNUM</textPath></text>
       <text class="word"><textPath href="#arcLeft" startOffset="50%">BONUM</textPath></text>
       <text class="word"><textPath href="#arcRight" startOffset="50%">VERUM</textPath></text>
-      <text class="word"><textPath href="#arcBottom" startOffset="50%">SAPIENZA</textPath></text>
+      <text class="word"><textPath href="#arcBottom" startOffset="50%">PULCHRUM</textPath></text>
       <circle class="dial" cx="320" cy="280" r="200"/>
       <circle class="ring" cx="320" cy="280" r="188"/>
-      <circle class="ring" cx="320" cy="280" r="90"/>
+      <circle class="ring" cx="320" cy="280" r="100"/>
+      <text class="word2"><textPath href="#arcInTop" startOffset="50%">VIRTUS</textPath></text>
+      <text class="word2"><textPath href="#arcInBottom" startOffset="50%">SAPIENTIA</textPath></text>
       <g id="ticks"></g>
 
       <g id="needles">
